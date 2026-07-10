@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Queue Status | SmartQueue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    {% if entry %}
+    <span class="live-pill">Live status</span>
+    <h1>You're almost in</h1>
+    <p>Track your table position in real time.</p>
+    {% else %}
+    <span class="pill">Queue Status</span>
+    <h1>Check your queue</h1>
+    <p>Enter your token to see your live position and estimated wait.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container status-wrap">
+
+    {% if entry %}
+    <div class="token-card" id="statusCard" data-token="{{ entry.token }}">
+      <div class="token-card-header">
+        <div class="label">Your Token</div>
+        <div class="token-id" id="displayToken">{{ entry.display_token }}</div>
+        <span class="status-badge in-queue" id="statusBadge">In queue</span>
+      </div>
+      <div class="token-card-body">
+        {% if entry.position %}
+        <div class="metric-grid">
+          <div class="metric-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <div class="label">Current Position</div>
+            <div class="value" id="positionNum">#{{ entry.position }}</div>
+          </div>
+          <div class="metric-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <div class="label">Estimated Wait</div>
+            <div class="value" id="waitEstimate">{{ entry.estimated_wait }} min</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>Queue progress</span>
+            <span id="progressPct">{{ entry.progress }}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar" style="width:{{ entry.progress }}%"></div>
+          </div>
+          <div class="progress-labels">
+            <span>Just joined</span>
+            <span>Table ready</span>
+          </div>
+        </div>
+        {% elif entry.status == 'scheduled' %}
+        <p style="text-align:center; color:var(--gray-500); padding:var(--space-4) 0;">
+          Your table is reserved for <strong>{{ entry.scheduled_date }}</strong> at <strong>{{ entry.scheduled_time }}</strong>. Please arrive 10 minutes early.
+        </p>
+        {% elif entry.status == 'called' %}
+        <p style="text-align:center; font-size:1.2rem; font-weight:700; color:var(--burgundy); padding:var(--space-4) 0;">
+          Your table is ready! Please proceed to the host stand.
+        </p>
+        {% elif entry.status == 'seated' %}
+        <p style="text-align:center; color:var(--gray-500); padding:var(--space-4) 0;">You're seated. Enjoy your meal! 🍽</p>
+        {% endif %}
+
+        <button class="btn btn-primary btn-block" onclick="location.reload()">
+          ↻ Refresh Status
+        </button>
+      </div>
+    </div>
+
+    <div class="info-cards">
+      <div class="info-card">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <h3>Notify me</h3>
+        <p>We'll ping you when it's your turn.</p>
+      </div>
+      <div class="info-card">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <h3>Getting close</h3>
+        <p>Head over — we're calling soon.</p>
+      </div>
+      <div class="info-card">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        <h3>Live updates</h3>
+        <p>Status refreshes automatically.</p>
+      </div>
+    </div>
+
+    {% else %}
+
+    <div class="token-card">
+      <div class="token-card-body" style="text-align:center; padding:var(--space-6);">
+        <h2 style="margin-bottom:var(--space-3);">Enter your token</h2>
+        <p style="color:var(--gray-500); margin-bottom:var(--space-4);">Find your token on your confirmation page after reserving or joining the queue.</p>
+        <form class="token-lookup" method="POST" action="{{ url_for('queue') }}">
+          <input type="text" name="token" placeholder="e.g. A-023" required value="{{ token or '' }}">
+          <button type="submit" class="btn btn-primary">Track</button>
+        </form>
+        {% if token %}
+        <p class="form-error" style="margin-top:var(--space-4);">Token not found. Please check and try again.</p>
+        {% endif %}
+        <a href="{{ url_for('reserve') }}" class="btn btn-outline" style="margin-top:var(--space-4);">Make a Reservation</a>
+      </div>
+    </div>
+
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+{% if entry %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const card = document.getElementById("statusCard");
+  const token = card.dataset.token;
+  const refresh = async () => {
+    try {
+      const res = await fetch(`/api/entries/${token}`);
+      if (!res.ok) return;
+      const d = await res.json();
+      const pos = document.getElementById("positionNum");
+      const wait = document.getElementById("waitEstimate");
+      const bar = document.getElementById("progressBar");
+      const pct = document.getElementById("progressPct");
+      if (d.position && pos) pos.textContent = `#${d.position}`;
+      if (d.estimated_wait != null && wait) wait.textContent = `${d.estimated_wait} min`;
+      if (bar && d.progress != null) bar.style.width = `${d.progress}%`;
+      if (pct && d.progress != null) pct.textContent = `${d.progress}%`;
+    } catch (_) {}
+  };
+  setInterval(refresh, 10000);
+});
+</script>
+{% endif %}
+{% endblock %}

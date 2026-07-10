@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Reserve Table | SmartQueue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="pill">Book in seconds</span>
+    <h1>Reserve your table</h1>
+    <p>Fill in your details and we'll save your spot.</p>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container reserve-layout">
+
+    <form class="form-panel" method="POST" action="{{ url_for('reserve') }}" id="reserveForm">
+      <div class="tab-switcher">
+        <input type="radio" name="entry_type" id="typeReservation" value="reservation"
+               {{ 'checked' if form.get('entry_type', entry_type) != 'walk_in' else '' }}>
+        <label for="typeReservation">Reserve for Later</label>
+        <input type="radio" name="entry_type" id="typeWalkIn" value="walk_in"
+               {{ 'checked' if form.get('entry_type', entry_type) == 'walk_in' else '' }}>
+        <label for="typeWalkIn">Join Queue Now</label>
+      </div>
+
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Reservation details
+      </h2>
+
+      <div class="form-grid">
+        <div class="form-group {{ 'field-error' if errors.get('name') }}">
+          <label for="name">Full Name <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="name" name="name" required placeholder="Jane Doe" value="{{ form.get('name', '') }}">
+          </div>
+          {% if errors.get('name') %}<p class="form-error">{{ errors.name }}</p>{% endif %}
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group {{ 'field-error' if errors.get('phone') }}">
+            <label for="phone">Phone Number <span class="req">*</span></label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg>
+              <input type="tel" id="phone" name="phone" required placeholder="+91 98765 43210" value="{{ form.get('phone', '') }}">
+            </div>
+            {% if errors.get('phone') %}<p class="form-error">{{ errors.phone }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input type="email" id="email" name="email" placeholder="you@example.com" value="{{ form.get('email', '') }}">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group {{ 'field-error' if errors.get('party_size') }}">
+            <label for="party_size">Number of Guests <span class="req">*</span></label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <select id="party_size" name="party_size" required class="no-icon" style="padding-left:2.5rem;">
+                {% for n in range(1, 13) %}
+                <option value="{{ n }}" {{ 'selected' if form.get('party_size', '2')|string == n|string else '' }}>{{ n }} guests</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="food_preference">Food Preference</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+              <select id="food_preference" name="food_preference" class="no-icon" style="padding-left:2.5rem;">
+                <option value="Normal" {{ 'selected' if form.get('food_preference', 'Normal') == 'Normal' else '' }}>Normal</option>
+                <option value="Jain" {{ 'selected' if form.get('food_preference') == 'Jain' else '' }}>Jain</option>
+                <option value="Vegan" {{ 'selected' if form.get('food_preference') == 'Vegan' else '' }}>Vegan</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="scheduleFields" class="schedule-fields {{ 'is-visible' if form.get('entry_type', entry_type) != 'walk_in' else '' }}">
+          <div class="form-row-2">
+            <div class="form-group {{ 'field-error' if errors.get('scheduled_date') }}">
+              <label for="scheduled_date">Reservation Date <span class="req">*</span></label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <input type="date" id="scheduled_date" name="scheduled_date" value="{{ form.get('scheduled_date', '') }}">
+              </div>
+              {% if errors.get('scheduled_date') %}<p class="form-error">{{ errors.scheduled_date }}</p>{% endif %}
+            </div>
+            <div class="form-group {{ 'field-error' if errors.get('scheduled_time') }}">
+              <label for="scheduled_time">Reservation Time <span class="req">*</span></label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <input type="time" id="scheduled_time" name="scheduled_time" value="{{ form.get('scheduled_time', '') }}">
+              </div>
+              {% if errors.get('scheduled_time') %}<p class="form-error">{{ errors.scheduled_time }}</p>{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="offer_id">Selected Offer</label>
+          <select id="offer_id" name="offer_id" class="no-icon" style="padding-left:1rem;">
+            <option value="">No offer selected</option>
+            {% for offer in offers %}
+            <option value="{{ offer.id }}"
+              {{ 'selected' if form.get('offer_id', '')|string == offer.id|string or (selected_offer and selected_offer.id == offer.id) else '' }}>
+              {{ offer.title }} — ₹{{ offer.price }}
+            </option>
+            {% endfor %}
+          </select>
+          {% if errors.get('offer_id') %}<p class="form-error">{{ errors.offer_id }}</p>{% endif %}
+        </div>
+
+        <div class="form-group {{ 'field-error' if errors.get('coupon_code') }}">
+          <label for="coupon_code">Coupon Code</label>
+          <input type="text" id="coupon_code" name="coupon_code" class="no-icon"
+                 style="padding-left:1rem;" placeholder="e.g. WELCOME15"
+                 value="{{ form.get('coupon_code', '') }}">
+          {% if errors.get('coupon_code') %}<p class="form-error">{{ errors.coupon_code }}</p>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Special Request</label>
+          <textarea id="notes" name="notes" placeholder="Birthday celebration, window seat...">{{ form.get('notes', '') }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">Confirm Reservation</button>
+      </div>
+    </form>
+
+    <aside class="summary-panel">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m22 4-10 10.01-3-3"/></svg>
+        Reservation Summary
+      </h2>
+      <div class="summary-row"><span>Name</span><span id="sumName">—</span></div>
+      <div class="summary-row"><span>Phone</span><span id="sumPhone">—</span></div>
+      <div class="summary-row"><span>Email</span><span id="sumEmail">—</span></div>
+      <div class="summary-row"><span>Guests</span><span id="sumGuests">2</span></div>
+      <div class="summary-row"><span>Date</span><span id="sumDate">—</span></div>
+      <div class="summary-row"><span>Time</span><span id="sumTime">—</span></div>
+      <div class="summary-row"><span>Preference</span><span id="sumPref">Normal</span></div>
+      <div class="summary-row"><span>Offer</span><span id="sumOffer">—</span></div>
+      <div class="summary-row"><span>Coupon</span><span id="sumCoupon">—</span></div>
+      <dl class="summary-special">
+        <dt>Special Request</dt>
+        <dd id="sumNotes">None</dd>
+      </dl>
+      <div class="summary-wait" id="sumWait">Estimated wait on arrival: ~15 min</div>
+    </aside>
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/reserve.js') }}"></script>
+{% endblock %}

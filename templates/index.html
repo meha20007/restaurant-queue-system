@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}SmartQueue | Home{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero-home">
+  <div class="container hero-home-grid">
+    <div>
+      <div class="hero-live-badge">Live queue system</div>
+      <h1>Skip the wait.<br><span class="accent">Savor the</span><br>moment.</h1>
+      <p class="lead">Reserve your table online and track your live queue position in real-time. SmartQueue makes dining out effortless — from booking to being seated.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('reserve') }}" class="btn btn-primary btn-lg">Reserve Table →</a>
+        <a href="{{ url_for('queue') }}" class="btn btn-outline btn-lg">Check Queue</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="{{ url_for('static', filename='images/hero.jpg') }}" alt="Restaurant dining">
+      <div class="hero-wait-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b0000" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        <div>
+          <strong>Your wait</strong>
+          <span>~12 mins</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" style="background: var(--white);">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Everything you need to dine smarter</h2>
+      <p>A modern queue and reservation experience built for guests and restaurants.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card reveal">
+        <div class="feature-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <h3>Live Queue Tracking</h3>
+        <p>See your real-time position and estimated wait time from anywhere.</p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <h3>Instant Reservations</h3>
+        <p>Book your table in seconds with a beautifully simple form.</p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h3>Real-Time Updates</h3>
+        <p>Get notified the moment your table is ready. No waiting outside.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Today's Specials -->
+<section class="section">
+  <div class="container">
+    <div class="section-head" style="text-align:left; margin-left:0;">
+      <span class="section-tag">🍽 Today's Special</span>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+        <h2>From our kitchen, tonight</h2>
+        <a href="{{ url_for('offers') }}" style="color:var(--burgundy); font-weight:600; font-size:0.9rem;">View all offers →</a>
+      </div>
+    </div>
+    <div class="dish-grid">
+      <article class="dish-card reveal">
+        <div class="dish-card-img">
+          <img src="{{ url_for('static', filename='images/truffle risotto.jpg') }}" alt="Truffle Risotto">
+        </div>
+        <div class="dish-card-body">
+          <div class="dish-card-top">
+            <span class="dish-tag">Chef's Pick</span>
+            <span class="dish-price">₹499</span>
+          </div>
+          <h3>Truffle Risotto</h3>
+          <p>Hand-crafted by our head chef, served fresh.</p>
+        </div>
+      </article>
+      <article class="dish-card reveal">
+        <div class="dish-card-img">
+          <img src="{{ url_for('static', filename='images/grilled salmon.jpg') }}" alt="Grilled Salmon">
+        </div>
+        <div class="dish-card-body">
+          <div class="dish-card-top">
+            <span class="dish-tag">Healthy</span>
+            <span class="dish-price">₹599</span>
+          </div>
+          <h3>Grilled Salmon</h3>
+          <p>Hand-crafted by our head chef, served fresh.</p>
+        </div>
+      </article>
+      <article class="dish-card reveal">
+        <div class="dish-card-img">
+          <img src="{{ url_for('static', filename='images/wagyu steak.jpg') }}" alt="Wagyu Steak">
+        </div>
+        <div class="dish-card-body">
+          <div class="dish-card-top">
+            <span class="dish-tag">Premium</span>
+            <span class="dish-price">₹899</span>
+          </div>
+          <h3>Wagyu Steak</h3>
+          <p>Hand-crafted by our head chef, served fresh.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section" style="background:var(--white);">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Loved by guests</h2>
+      <p>Real reviews from real diners.</p>
+    </div>
+    <div class="testimonial-grid">
+      <blockquote class="testimonial-card reveal">
+        <div class="testimonial-quote">"</div>
+        <p>No more waiting outside. I love checking my queue position from the car.</p>
+        <footer class="testimonial-author">
+          <div class="testimonial-avatar">P</div>
+          <div><strong>Priya S.</strong><span>Regular guest</span></div>
+        </footer>
+      </blockquote>
+      <blockquote class="testimonial-card reveal">
+        <div class="testimonial-quote">"</div>
+        <p>Reservation was seamless. Table was ready right when we arrived!</p>
+        <footer class="testimonial-author">
+          <div class="testimonial-avatar">M</div>
+          <div><strong>Marco D.</strong><span>Weekend diner</span></div>
+        </footer>
+      </blockquote>
+      <blockquote class="testimonial-card reveal">
+        <div class="testimonial-quote">"</div>
+        <p>The live queue feature is a game changer. Worth every visit.</p>
+        <footer class="testimonial-author">
+          <div class="testimonial-avatar">A</div>
+          <div><strong>Aisha K.</strong><span>Food lover</span></div>
+        </footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="cta-band-inner container">
+    <div>
+      <h2>Hungry? Let's get you seated.</h2>
+      <p>Reserve in seconds or check the live queue right now.</p>
+    </div>
+    <div class="cta-band-actions">
+      <a href="{{ url_for('reserve') }}" class="btn btn-white btn-lg">🍽 Reserve Table</a>
+      <a href="{{ url_for('queue') }}" class="btn btn-ghost btn-lg">Check Queue</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

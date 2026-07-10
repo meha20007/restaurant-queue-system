@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Login | SmartQueue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="pill">Account</span>
+    <h1>Login</h1>
+    <p>Staff and admin access coming soon.</p>
+  </div>
+</section>
+<section class="page-section">
+  <div class="container" style="max-width:420px;">
+    <div class="form-panel">
+      <form class="form-grid">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="you@example.com" class="no-icon" style="padding-left:1rem;">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" class="no-icon" style="padding-left:1rem;">
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="alert('Login will be added in the next update.')">Login</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

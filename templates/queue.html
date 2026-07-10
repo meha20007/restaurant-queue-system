@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Queue Status | SmartQueue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="live-pill">Live status</span>
+    <h1>Track your queue</h1>
+    <p>Enter your token below or view the live queue board.</p>
+        <form class="token-lookup" method="POST" action="{{ url_for('queue') }}" style="margin-top:var(--space-4);">
+      <input type="text" name="token" placeholder="Enter your token (e.g. A-023)" required>
+      <button type="submit" class="btn btn-primary">Track</button>
+    </form>
+    {% if token_error %}
+    <p class="form-error" style="margin-top:var(--space-3);">Token not found. Please check and try again.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <h2 style="font-size:1.3rem; margin-bottom:var(--space-4); text-align:center;">Live Queue Board</h2>
+
+    <div class="kpi-row" id="queueStats" style="grid-template-columns:repeat(4,1fr);">
+      <div class="kpi-card"><div class="label">Waiting</div><div class="value" id="statWaiting">—</div></div>
+      <div class="kpi-card"><div class="label">Called</div><div class="value" id="statCalled">—</div></div>
+      <div class="kpi-card"><div class="label">Seated Today</div><div class="value" id="statSeated">—</div></div>
+      <div class="kpi-card"><div class="label">Upcoming</div><div class="value" id="statScheduled">—</div></div>
+    </div>
+
+    <div class="queue-list" id="queueList">
+      <div class="queue-empty">Loading queue...</div>
+    </div>
+
+    <div style="text-align:center; margin-top:var(--space-5);">
+      <a href="{{ url_for('reserve') }}" class="btn btn-primary">Join the Queue</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/queue.js') }}"></script>
+{% endblock %}

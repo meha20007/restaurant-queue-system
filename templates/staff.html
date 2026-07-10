@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard | SmartQueue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container page-hero-row">
+    <div class="page-hero-text">
+      <span class="pill">Staff</span>
+      <h1>Dashboard</h1>
+      <p>Manage tables and reservations at a glance.</p>
+    </div>
+    <button class="btn btn-primary btn-lg" id="callNextBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg>
+      Call Next Customer
+    </button>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="label">Waiting Customers</div>
+        <div class="value">{{ stats.waiting }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/></svg></div>
+        <div class="label">Available Tables</div>
+        <div class="value">{{ stats.available_tables }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m22 4-10 10.01-3-3"/></svg></div>
+        <div class="label">Occupied Tables</div>
+        <div class="value">{{ stats.occupied_tables }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="label">Today's Reservations</div>
+        <div class="value">{{ stats.todays_reservations }}</div>
+      </div>
+    </div>
+
+    <div class="dashboard-2col">
+      <div class="panel">
+        <h2>Table Management</h2>
+        <div class="table-grid" id="tableGrid">
+          {% for t in tables %}
+          <div class="table-card" data-table-id="{{ t.id }}">
+            <span class="table-status {{ t.status }}">{{ t.status }}</span>
+            <div class="table-id">{{ t.table_number }}</div>
+            <div class="seats">{{ t.seats }} seats</div>
+            <div class="table-actions">
+              <button type="button" data-status="available" class="{{ 'active-available' if t.status == 'available' else '' }}">✓ Available</button>
+              <button type="button" data-status="occupied" class="{{ 'active-occupied' if t.status == 'occupied' else '' }}">✕ Occupied</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <h2 style="margin-top:var(--space-5);">Active Queue</h2>
+        <div id="staffQueue">
+          {% for item in queue %}
+          <div class="staff-row" data-id="{{ item.id }}">
+            <div class="res-info">
+              <strong>#{{ item.position }} — {{ item.name }}</strong>
+              <span>{{ item.party_size }} guests · Token {{ item.token }}</span>
+            </div>
+            <div class="staff-actions">
+              {% if item.status == 'waiting' %}
+              <button class="btn btn-sm btn-primary" data-action="called">Call</button>
+              {% endif %}
+              {% if item.status == 'called' %}
+              <button class="btn btn-sm btn-primary" data-action="seated">Seat</button>
+              {% endif %}
+              <button class="btn btn-sm btn-danger" data-action="cancelled">Cancel</button>
+            </div>
+          </div>
+          {% else %}
+          <p class="queue-empty" style="padding:var(--space-3);">No one waiting.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Today's Reservations</h2>
+        <div class="reservation-list" id="staffReservations">
+          {% for item in reservations %}
+          <div class="reservation-item" data-id="{{ item.id }}">
+            <div class="res-avatar">{{ item.name[0] }}</div>
+            <div class="res-info">
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.scheduled_time }} · {{ item.party_size }} guests · {{ item.food_preference or 'Normal' }}</span>
+            </div>
+            <span class="res-badge {{ 'confirmed' if item.status == 'scheduled' else 'pending' }}">
+              {{ 'Confirmed' if item.status == 'scheduled' else item.status|title }}
+            </span>
+            <div class="staff-actions" style="margin-left:0.5rem;">
+              <button class="btn btn-sm btn-primary" data-action="check-in">Check In</button>
+            </div>
+          </div>
+          {% else %}
+          <p class="queue-empty" style="padding:var(--space-3);">No reservations today.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/staff.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Admin | SmartQueue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container" style="text-align:left;">
+    <span class="pill">Admin</span>
+    <h1>Analytics Overview</h1>
+    <p>Performance snapshot for the last 30 days.</p>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+
+    <div class="admin-kpi-row">
+      <div class="admin-kpi">
+        <div class="icon-row">
+          <div class="icon-circle">↑</div>
+          <span class="trend up">+12.4%</span>
+        </div>
+        <div class="label">Total Reservations</div>
+        <div class="value">{{ analytics.total_reservations }}</div>
+      </div>
+      <div class="admin-kpi">
+        <div class="icon-row">
+          <div class="icon-circle">👥</div>
+          <span class="trend up">+8.1%</span>
+        </div>
+        <div class="label">Customers Served</div>
+        <div class="value">{{ analytics.customers_served }}</div>
+      </div>
+      <div class="admin-kpi">
+        <div class="icon-row">
+          <div class="icon-circle">✕</div>
+          <span class="trend down">-3.2%</span>
+        </div>
+        <div class="label">Cancelled</div>
+        <div class="value">{{ analytics.cancelled }}</div>
+      </div>
+      <div class="admin-kpi">
+        <div class="icon-row">
+          <div class="icon-circle">⏱</div>
+          <span class="trend down">-1.5m</span>
+        </div>
+        <div class="label">Avg Waiting Time</div>
+        <div class="value">{{ analytics.avg_wait }}</div>
+      </div>
+      <div class="admin-kpi">
+        <div class="icon-row">
+          <div class="icon-circle">₹</div>
+          <span class="trend up">+15.6%</span>
+        </div>
+        <div class="label">Revenue</div>
+        <div class="value">{{ analytics.revenue }}</div>
+      </div>
+    </div>
+
+    <div class="admin-charts">
+      <div class="chart-panel">
+        <div class="chart-panel-header">
+          <h2>Reservation Trends</h2>
+          <span class="chart-pill">Last 12 months</span>
+        </div>
+        <div class="bar-chart">
+          {% set months = ['J','F','M','A','M','J','J','A','S','O','N','D'] %}
+          {% for i in range(12) %}
+          <div class="bar-col">
+            <div class="bar {{ 'active' if i == 11 else '' }}" style="height:{{ analytics.reservations_trend[i] }}%"></div>
+            <span class="month">{{ months[i] }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="chart-panel">
+        <h2 style="margin-bottom:var(--space-4);">Peak Hours</h2>
+        <div class="peak-list">
+          {% for label, pct in analytics.peak_hours %}
+          <div class="peak-item">
+            <div class="peak-label"><span>{{ label }}</span><span>{{ pct }}%</span></div>
+            <div class="peak-bar"><div class="peak-bar-fill" style="width:{{ pct }}%"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="activities-panel">
+      <h2>Recent Activities</h2>
+      <table class="activities-table">
+        <thead>
+          <tr><th>Customer</th><th>Action</th><th>Table</th><th>Time</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for act in activities %}
+          <tr>
+            <td>{{ act.name }}</td>
+            <td>{{ act.action }}</td>
+            <td>{{ act.table }}</td>
+            <td>{{ act.time_ago }}</td>
+            <td><span class="act-badge {{ act.badge }}">{{ act.badge }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;color:var(--gray-500);">No activity yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

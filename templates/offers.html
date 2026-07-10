@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Offers | SmartQueue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+
+<section class="offer-hero">
+  <div class="container">
+    <h1>Deals worth dining for</h1>
+    <p style="color:var(--gray-500); margin-top:var(--space-2);">Hand-picked specials, combos and weekend treats.</p>
+  </div>
+</section>
+
+<section class="page-section" style="padding-top:0;">
+  <div class="container">
+    <div class="offer-grid">
+      {% for offer in offers %}
+      <article class="offer-card">
+        <div class="offer-card-top">
+          <span class="tag">{{ offer.tag }}</span>
+          <img src="{{ url_for('static', filename='images/' + offer.image) }}"
+               alt="{{ offer.title }}" class="offer-img">
+        </div>
+        <div class="offer-card-body">
+          <h3>{{ offer.title }}</h3>
+          <p>{{ offer.description }}</p>
+          <div class="offer-price">
+            <strong>₹{{ offer.price }}</strong>
+            <del>₹{{ offer.original_price }}</del>
+          </div>
+          <a href="{{ url_for('reserve', offer=offer.id) }}" class="offer-link">Book →</a>
+        </div>
+      </article>
+      {% else %}
+      <p class="queue-empty">No offers available right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="coupon-section" style="background:var(--white);">
+  <div class="container">
+    <h2>Save with coupon codes</h2>
+    <div class="coupon-grid">
+      {% for coupon in coupons %}
+      <div class="coupon-card">
+        <span>🎟</span>
+        <div class="coupon-code">{{ coupon.code }}</div>
+        <p>{{ coupon.description }}</p>
+        <div class="coupon-footer">
+          <span>Valid: {{ coupon.valid_until }}</span>
+          <button class="copy-btn" data-code="{{ coupon.code }}">Copy</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/offers.js') }}"></script>
+{% endblock %}

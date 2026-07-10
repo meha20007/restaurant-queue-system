@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SmartQueue — Skip the Wait, Reserve Smart{% endblock %}</title>
+  <meta name="description" content="{% block description %}Reserve your table, track your live queue position, and enjoy a seamless dining experience with SmartQueue.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="navbar" id="navbar">
+  <div class="navbar-inner container">
+    <a href="{{ url_for('home') }}" class="logo">
+      <span class="logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M8 3v9M5 3v9a3 3 0 0 0 6 0V3M11 3v9"/>
+          <path d="M15 3v5c0 2 1 3 3 3v7"/>
+        </svg>
+      </span>
+      <span class="logo-text">Smart<em>Queue</em></span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="{{ url_for('home') }}" class="nav-link {{ 'active' if active_page == 'home' else '' }}">Home</a>
+      <a href="{{ url_for('reserve') }}" class="nav-link {{ 'active' if active_page == 'reserve' else '' }}">Reserve</a>
+      <a href="{{ url_for('queue') }}" class="nav-link {{ 'active' if active_page in ('queue', 'status') else '' }}">Queue Status</a>
+      <a href="{{ url_for('offers') }}" class="nav-link {{ 'active' if active_page == 'offers' else '' }}">Offers</a>
+      <a href="{{ url_for('staff') }}" class="nav-link {{ 'active' if active_page == 'staff' else '' }}">Staff</a>
+      <a href="{{ url_for('admin') }}" class="nav-link {{ 'active' if active_page == 'admin' else '' }}">Admin</a>
+      <a href="{{ url_for('reserve') }}" class="btn btn-primary nav-cta-mobile">Reserve Table</a>
+    </nav>
+
+    <div class="navbar-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm nav-cta-desktop">Login</a>
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href="{{ url_for('home') }}" class="logo">
+        <span class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M8 3v9M5 3v9a3 3 0 0 0 6 0V3M11 3v9"/>
+            <path d="M15 3v5c0 2 1 3 3 3v7"/>
+          </svg>
+        </span>
+        <span class="logo-text">Smart<em>Queue</em></span>
+      </a>
+      <p class="footer-tagline">Reserve tables online and track your live queue position. No more waiting outside.</p>
+    </div>
+    <div>
+      <h4 class="footer-heading">Product</h4>
+      <ul class="footer-links">
+        <li><a href="{{ url_for('reserve') }}">Reserve Table</a></li>
+        <li><a href="{{ url_for('queue') }}">Queue Status</a></li>
+        <li><a href="{{ url_for('offers') }}">Offers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">For Business</h4>
+      <ul class="footer-links">
+        <li><a href="{{ url_for('staff') }}">Staff Dashboard</a></li>
+        <li><a href="{{ url_for('admin') }}">Admin Panel</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Follow Us</h4>
+      <div class="social-row">
+        <a href="#" class="social-btn" aria-label="Instagram">IG</a>
+        <a href="#" class="social-btn" aria-label="Twitter">X</a>
+        <a href="#" class="social-btn" aria-label="Facebook">f</a>
+        <a href="#" class="social-btn" aria-label="Email">@</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom container">
+    <p>© <span id="currentYear"></span> SmartQueue. All rights reserved.</p>
+  </div>
+</footer>
+
+<button id="scrollTopBtn" class="scroll-top" aria-label="Scroll to top">↑</button>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
